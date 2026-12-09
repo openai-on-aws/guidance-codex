@@ -159,8 +159,10 @@ credentials directly, and you cannot revoke them mid-session on token overage.
 
 Recommended posture under IdC:
 
-- **Soft alerts via CloudWatch alarms** on `codex.turn.token_usage` summed by
-  `user.id` over a rolling window. Route to SNS for email or Slack.
+- **Soft alerts via CloudWatch alarms** on `codex.turn.token_usage` filtered to
+  `token_type="total"` and summed by `user.id` over a rolling window. Summing
+  every `token_type` double-counts usage, because `total` already includes the
+  other types. Route to SNS for email or Slack.
 - **Hard enforcement, if required, via the Gateway path.** LiteLLM's
   per-user and per-key budget controls sit in the request path and can actively
   deny requests.
@@ -314,8 +316,8 @@ After deploying the OTel stack and generating developer configs:
    sidecar health, then queries the CloudWatch PromQL API for
    `codex.turn.token_usage`. Metrics surface within ~60s of a Codex call.
 2. **Dashboard renders per-user.** Open the `CodexOnBedrock` dashboard;
-   "Estimated token spend (USD) per user" should show at least one
-   user after a real session.
+   "Top users by tokens" should show at least one user after a real
+   session.
 3. **CloudTrail logs the SSO username.** `aws cloudtrail lookup-events
    --lookup-attributes AttributeKey=EventName,AttributeValue=InvokeModel
    --region us-west-2` — `userIdentity.principalId` should contain the
